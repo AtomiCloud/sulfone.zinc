@@ -36,10 +36,12 @@ jobs:
       id-token: write
       packages: write
     runs-on:
-      - ubuntu-22.04
+      - avrea-ubuntu-22.04-4-vcpu-8gb
     steps:
       # Setup
       - uses: AtomiCloud/actions.setup-docker@v1
+        with:
+          namespacelabs: 'false'
 
       # Action
       - name: Build and Push Docker
