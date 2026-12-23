@@ -1,0 +1,51 @@
+name: dpoc attach probe
+
+# Does a reader job get the named disk? Readers: workflow_dispatch. Writer (publishes): repository_dispatch.
+# labels = JSON array string. idx = JSON array of matrix numbers. par = max parallel.
+on:
+  push:
+    branches: [ci/avrea-attach-probe]
+jobs:
+  probe:
+    name: p${{ matrix.i }}
+    runs-on: [avrea-ubuntu-22.04-4-vcpu-8gb, avrea-disk-zincnix-from-dpoc-avrea-test-2]
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        i: [1,2,3,4,5,6,7,8,9,10]
+    env:
+      TAG: zinc-probe
+      EVT: ${{ github.event_name }}
+      VERBOSE: false
+      FILL: '0'
+      LABELS: x
+    steps:
+      - shell: bash
+        run: |
+          set +e
+          P="${PERSISTENT_DISK_PATH:-/mnt/persistent}"
+          att=no; findmnt -n "$P" >/dev/null 2>&1 && att=yes
+          trace=$(curl -s -m 5 https://cloudflare.com/cdn-cgi/trace | grep -E '^(colo|loc|ip)=' | tr '\n' ' ')
+          ipa=$(ip -4 -o addr show scope global | awk '{print $4}' | tr '\n' ',')
+          gw=$(ip route | awk '/default/{print $3}')
+          echo "ATTACH tag=$TAG evt=$EVT i=${{ matrix.i }} attached=$att path=${PERSISTENT_DISK_PATH:-unset} runner=$RUNNER_NAME host=$(hostname) start=$(date -u +%T) ip=$ipa gw=$gw $trace marker=$(sudo cat "$P/.tag" 2>/dev/null || echo none) used=$(df --output=pcent "$P" 2>/dev/null | tail -1 | tr -dc 0-9) os=$(. /etc/os-release; echo $VERSION_ID) cpu=$(nproc) img=${ImageVersion:-?}"
+          if [ "$VERBOSE" = true ]; then
+            echo "PLACE cmdline: $(cat /proc/cmdline)"
+            for f in sys_vendor product_name board_name board_vendor bios_vendor bios_version chassis_asset_tag product_uuid; do echo "PLACE dmi.$f=$(sudo cat /sys/class/dmi/id/$f 2>/dev/null)"; done
+            echo "PLACE avrea env: $(env | grep -iE '^AVREA|DATACENTER|REGION|ZONE|SITE' | grep -v URL | tr '\n' ' ')"
+            echo "PLACE hosts: $(grep -i avrea /etc/hosts | tr '\n' ' ')"
+            echo "PLACE ls: $(ls /etc/avrea* /opt/avrea* /run/avrea* 2>&1 | head -20 | tr '\n' ' ')"
+            echo "PLACE resolv: $(grep -v '^#' /etc/resolv.conf | tr '\n' ' ')"
+            echo "PLACE timezone: $(cat /etc/timezone 2>/dev/null) $(date +%Z)"
+            echo "PLACE lscpu: $(lscpu | grep -E 'Model name|Hypervisor' | tr '\n' ' ')"
+            echo "PLACE mounts: $(findmnt -rn -o TARGET,SOURCE,FSTYPE | grep -vE '^/(proc|sys|dev|run)' | head -8 | tr '\n' ';')"
+            echo "PLACE lsblk: $(lsblk -dn -o NAME,SIZE,SERIAL,MODEL 2>/dev/null | tr '\n' ';')"
+            echo "PLACE rtt: $(ping -c1 -W2 1.1.1.1 2>/dev/null | grep -o 'time=[0-9.]* ms')"
+          fi
+          if [ "$EVT" = repository_dispatch ] && [ "$att" = yes ]; then
+            echo "$TAG $GITHUB_RUN_ID $(date -u +%T)" | sudo tee "$P/.tag" >/dev/null
+            if [ "$FILL" != 0 ]; then sudo dd if=/dev/urandom of="$P/fill.bin" bs=1M count=$((FILL*1024)) status=none; fi
+            sync; echo "WRITER wrote tag=$TAG fill_gb=$FILL used=$(df --output=pcent "$P" | tail -1 | tr -dc 0-9)%"
+          fi
