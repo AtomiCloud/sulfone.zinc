@@ -1,4 +1,4 @@
-{ pkgs, pkgs-2505, pkgs-unstable, atomi }:
+{ pkgs, pkgs-2505, pkgs-unstable, atomi, atomi-lint }:
 let
 
   all = rec {
@@ -6,7 +6,7 @@ let
       with atomi;
       rec {
 
-        dotnetlint = atomi.dotnetlint.override { dotnetPackage = nix-2505.dotnet; };
+        dotnetlint = atomi-lint.dotnetlint.override { dotnetPackage = nix-2505.dotnet; };
         helmlint = atomi.helmlint.override { helmPackage = infrautils; };
 
         inherit
