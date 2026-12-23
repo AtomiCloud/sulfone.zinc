@@ -432,6 +432,12 @@
           "Swashbuckle.AspNetCore.SwaggerGen": "8.1.1"
         }
       },
+      "YamlDotNet": {
+        "type": "Direct",
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
+      },
       "Z.EntityFramework.Plus.EFCore": {
         "type": "Direct",
         "requested": "[8.0.0-preview.4.23259.3-02, )",
@@ -1726,11 +1732,6 @@
           "System.Threading": "4.3.0",
           "System.Xml.ReaderWriter": "4.3.0"
         }
-      },
-      "YamlDotNet": {
-        "type": "Transitive",
-        "resolved": "13.0.1",
-        "contentHash": "E1e/xFXB+Cbn7pLVlr+8E3nemEitIReVgmAMMMveADvZvXGuSGHP+1Cg6oA+SUfwXHfaXLQn4STCaPKtdIJkWA=="
       },
       "Z.EntityFramework.Extensions.EFCore": {
         "type": "Transitive",
