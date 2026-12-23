@@ -2326,8 +2326,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "13.0.1",
-        "contentHash": "E1e/xFXB+Cbn7pLVlr+8E3nemEitIReVgmAMMMveADvZvXGuSGHP+1Cg6oA+SUfwXHfaXLQn4STCaPKtdIJkWA=="
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
       "Z.EntityFramework.Extensions.EFCore": {
         "type": "Transitive",
@@ -2414,6 +2414,7 @@
           "StackExchange.Redis.Extensions.System.Text.Json": "[9.1.0, )",
           "Swashbuckle.AspNetCore": "[6.4.0, )",
           "Swashbuckle.AspNetCore.Annotations": "[8.1.1, )",
+          "YamlDotNet": "[18.1.2, )",
           "Z.EntityFramework.Plus.EFCore": "[8.0.0-preview.4.23259.3-02, )"
         }
       },
