@@ -37,11 +37,19 @@ jobs:
       packages: write
     runs-on:
       - avrea-ubuntu-22.04-4-vcpu-8gb
+      - avrea-disk-zincnix-from-dpoc-avrea-test-2
     steps:
       # Setup
-      - uses: AtomiCloud/actions.setup-docker@v1
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/avrea-disk
         with:
-          namespacelabs: 'false'
+          docker: 'true'
+      - uses: rlespinasse/github-slug-action@v5.x
+      - name: Docker builder on the disk
+        shell: bash
+        run: |
+          docker run --privileged --rm tonistiiv/binfmt --install all >/dev/null
+          docker buildx create --name zinc-build --driver docker-container --use
 
       # Action
       - name: Build and Push Docker

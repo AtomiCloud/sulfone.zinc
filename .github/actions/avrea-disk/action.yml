@@ -1,0 +1,35 @@
+name: Attach the Avrea persistent disk (Nix store, optional Docker data)
+description: 'Bind /nix and the Docker data on the shared persistent disk. Safe when no disk is attached (runs without it).'
+inputs:
+  docker:
+    default: 'false'
+    description: 'also put /var/lib/docker and /var/lib/containerd on the disk'
+runs:
+  using: composite
+  steps:
+    - name: Attach disk
+      shell: bash
+      env:
+        WANT_DOCKER: ${{ inputs.docker }}
+      run: |
+        set -euo pipefail
+        t0=$(date +%s.%N)
+        P="${PERSISTENT_DISK_PATH:-/mnt/persistent}"
+        if [ ! -d "$P" ] || ! findmnt -n "$P" >/dev/null; then
+          echo "::warning::persistent disk absent; running without it"; echo "DPOC_PERSIST=false" >> "$GITHUB_ENV"; exit 0
+        fi
+        used=$(df --output=pcent "$P" | tail -1 | tr -dc 0-9)
+        if [ "$used" -ge 95 ]; then
+          echo "::warning::persistent disk ${used}% full; running without it"; echo "DPOC_PERSIST=false" >> "$GITHUB_ENV"; exit 0
+        fi
+        sudo mkdir -p "$P/nix" "$P/cache-nix" /nix "$HOME/.cache/nix"
+        sudo mount --bind "$P/nix" /nix
+        sudo chown "$(id -u):$(id -g)" "$P/cache-nix"
+        sudo mount --bind "$P/cache-nix" "$HOME/.cache/nix"
+        echo "DPOC_PERSIST=true" >> "$GITHUB_ENV"
+        if [ "$WANT_DOCKER" = true ]; then
+          sudo systemctl stop docker.socket docker containerd
+          for d in docker containerd; do sudo mkdir -p "$P/$d" "/var/lib/$d"; sudo mount --bind "$P/$d" "/var/lib/$d"; done
+          sudo systemctl start containerd docker
+        fi
+        echo "DPOC attach-s=$(echo "$(date +%s.%N) - $t0" | bc) disk-used=${used}% store-entries=$(ls /nix/store 2>/dev/null | wc -l)"

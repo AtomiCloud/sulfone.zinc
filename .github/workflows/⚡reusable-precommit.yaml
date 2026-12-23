@@ -15,11 +15,18 @@ jobs:
     name: Pre-Commit
     runs-on:
       - avrea-ubuntu-22.04-4-vcpu-8gb
+      - avrea-disk-zincnix-from-dpoc-avrea-test-2
     steps:
       # Setup
-      - uses: AtomiCloud/actions.setup-nix@v2
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/avrea-disk
+      - uses: ./.github/actions/setup-nix-avrea
         with:
           namespacelabs: 'false'
+          persist: ${{ env.DPOC_PERSIST }}
+          checkout: 'false'
       - uses: AtomiCloud/actions.cache-go@v1.0.1
         with:
           namespacelabs: 'false'
