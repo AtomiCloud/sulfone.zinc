@@ -17,7 +17,7 @@ public static class CacheService
         var k = kv.Key;
         var s = kv.Value;
         var e = s.Endpoints.JoinBy(",");
-        return new RedisConfiguration
+        var redis = new RedisConfiguration
         {
           Name = k,
           Hosts = s
@@ -35,6 +35,10 @@ public static class CacheService
           SyncTimeout = s.SyncTimeout,
           Ssl = s.SSL,
         };
+        // RedisConfiguration has no property for this, only the options it builds. Changing a
+        // connection setting on it later builds them again, so this has to stay last.
+        redis.ConfigurationOptions.ConnectRetry = s.ConnectRetry;
+        return redis;
       })
       .ToArray();
     if (config.Length > 0)
