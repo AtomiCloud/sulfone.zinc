@@ -13,14 +13,15 @@ on:
 jobs:
   precommit:
     name: Pre-Commit
-    runs-on:
-      - nscloud-ubuntu-22.04-amd64-4x8-with-cache
-      - nscloud-cache-size-50gb
-      - nscloud-cache-tag-${{ inputs.atomi_platform }}-${{ inputs.atomi_service }}-nix-store-cache
+    runs-on: ubuntu-22.04
     steps:
       # Setup
       - uses: AtomiCloud/actions.setup-nix@v2
+        with:
+          namespacelabs: 'false'
       - uses: AtomiCloud/actions.cache-go@v1.0.1
+        with:
+          namespacelabs: 'false'
 
       # Pre Commit
       - name: Run pre-commit
